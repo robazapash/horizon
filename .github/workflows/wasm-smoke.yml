@@ -1,0 +1,31 @@
+name: Rust WASM smoke test
+
+on:
+  push:
+    branches:
+      - webgpu-port
+    paths:
+      - "web-wasm-smoke/**"
+      - ".github/workflows/wasm-smoke.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+      - name: Instalar Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - name: Compilar Rust para WebAssembly
+        run: cargo build --manifest-path web-wasm-smoke/Cargo.toml --target wasm32-unknown-unknown --release
+      - name: Guardar el módulo WASM
+        uses: actions/upload-artifact@v4
+        with:
+          name: horizon-wasm-smoke
+          path: web-wasm-smoke/target/wasm32-unknown-unknown/release/horizon_wasm_smoke.wasm
