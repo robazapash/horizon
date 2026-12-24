@@ -5,6 +5,7 @@ on:
       - webgpu-port
     paths:
       - "webgpu-smoke/**"
+      - "web-wasm-smoke/**"
       - ".github/workflows/webgpu-smoke-pages.yml"
   workflow_dispatch:
 permissions:
@@ -23,6 +24,14 @@ jobs:
     steps:
       - name: Descargar el repositorio
         uses: actions/checkout@v4
+      - name: Instalar Rust y el destino WASM
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - name: Compilar la prueba Rust para WASM
+        run: cargo build --manifest-path web-wasm-smoke/Cargo.toml --target wasm32-unknown-unknown --release
+      - name: Copiar WASM a la página
+        run: cp web-wasm-smoke/target/wasm32-unknown-unknown/release/horizon_wasm_smoke.wasm webgpu-smoke/horizon_wasm_smoke.wasm
       - name: Configurar GitHub Pages
         uses: actions/configure-pages@v5
       - name: Preparar la página de prueba
