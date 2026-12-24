@@ -5,33 +5,48 @@ function report(message) {
   status.textContent = message;
 }
 
+async function runRustWasm() {
+  const response = await fetch("./horizon_wasm_smoke.wasm");
+  if (!response.ok) throw new Error(`No se pudo descargar WASM (${response.status}).`);
+  const bytes = await response.arrayBuffer();
+  const { instance } = await WebAssembly.instantiate(bytes, {});
+  const result = instance.exports.horizon_wasm_smoke();
+  if (result !== 42) throw new Error(`Resultado inesperado de Rust: ${result}.`);
+  return result;
+}
+
 async function start() {
+  const results = [];
+
+  try {
+    const rustResult = await runRustWasm();
+    results.push(`Rust/WASM funciona: la función devolvió ${rustResult}`);
+  } catch (error) {
+    results.push(`Rust/WASM no se pudo ejecutar: ${error.message}`);
+  }
+
   if (!("gpu" in navigator)) {
-    report("WebGPU no está disponible. Comprueba que usas una versión reciente de Chrome y que la aceleración gráfica está habilitada.");
+    report(`${results.join(" · ")} · WebGPU no está disponible en este navegador.`);
     return;
   }
 
   try {
     const adapter = await navigator.gpu.requestAdapter();
     if (!adapter) {
-      report("Chrome reconoce WebGPU, pero no encontró un adaptador gráfico compatible.");
+      report(`${results.join(" · ")} · Chrome no encontró un adaptador WebGPU.`);
       return;
     }
 
     const device = await adapter.requestDevice();
     const context = canvas.getContext("webgpu");
     if (!context) {
-      report("No se pudo crear el contexto WebGPU del lienzo.");
+      report(`${results.join(" · ")} · No se pudo crear el contexto WebGPU.`);
       device.destroy();
       return;
     }
 
     const format = navigator.gpu.getPreferredCanvasFormat();
-    context.configure({
-      device,
-      format,
-      alphaMode: "opaque"
-    });
+    context.configure({ device, format, alphaMode: "opaque" });
 
     const encoder = device.createCommandEncoder();
     const pass = encoder.beginRenderPass({
@@ -45,12 +60,13 @@ async function start() {
     pass.end();
     device.queue.submit([encoder.finish()]);
 
-    report(`¡WebGPU funciona! Adaptador: ${adapter.info?.description || "disponible"}. Formato: ${format}. Se ha dibujado el primer fotograma.`);
+    results.push(`WebGPU funciona: adaptador disponible, formato ${format}, primer fotograma dibujado`);
+    report(results.join(" · "));
     device.lost.then((info) => {
       report(`El dispositivo WebGPU se ha perdido: ${info.message || info.reason}.`);
     });
   } catch (error) {
-    report(`Error al iniciar WebGPU: ${error.message}`);
+    report(`${results.join(" · ")} · Error al iniciar WebGPU: ${error.message}`);
   }
 }
 
