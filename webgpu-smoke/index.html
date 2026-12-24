@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Horizon · Prueba WebGPU</title>
+  <style>
+    :root { font-family: system-ui, sans-serif; color: #eef4ff; background: #101827; }
+    body { max-width: 760px; margin: 0 auto; padding: 32px 20px; }
+    h1 { margin-bottom: 8px; }
+    p { color: #bdc9dc; line-height: 1.5; }
+    #status { padding: 12px 14px; border: 1px solid #40516b; border-radius: 10px; }
+    canvas { display: block; width: 100%; height: 300px; margin-top: 18px; border: 1px solid #40516b; border-radius: 12px; }
+    code { color: #a9d6ff; }
+  </style>
+</head>
+<body>
+  <h1>Horizon · Prueba WebGPU</h1>
+  <p>Esta página comprueba si Chrome puede crear un dispositivo WebGPU y dibujar un fotograma. Todavía no carga el motor de Minecraft.</p>
+  <div id="status" role="status" aria-live="polite">Comprobando compatibilidad…</div>
+  <canvas id="screen" width="960" height="600" aria-label="Lienzo de prueba WebGPU"></canvas>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
